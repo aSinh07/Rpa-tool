@@ -8,10 +8,8 @@
   <meta property="og:title" content="Rpa-tool — Autonomous ServiceNow Operations" />
   <meta property="og:description" content="An interactive RPA control plane with incident automation, governance, audit evidence, and policy intelligence." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://asinh07.github.io/Rpa-tool/preview.svg" />
   <meta name="theme-color" content="#090d18" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css" />
 </head>
 <body>
@@ -59,7 +57,7 @@
       <div class="sidebar-bottom"><button id="themeToggleApp" class="nav-item" type="button"><span>◐</span>Theme</button><button id="logoutButton" class="nav-item" type="button"><span>↗</span>Sign out</button></div>
     </aside>
     <main class="workspace">
-      <header class="topbar"><div><span class="live-dot"></span><strong>Operations live</strong><small id="clock">--:--</small></div><div class="profile"><div><strong id="profileName">Operator</strong><small id="profileEmail">demo@rpa.local</small></div><span class="avatar" id="avatar">O</span></div></header>
+      <header class="topbar"><div><span class="live-dot"></span><strong>Operations live</strong><small id="clock">--:--</small></div><div class="top-actions"><button id="shareButton" class="share-button" type="button">↗ Share</button><div class="profile"><div><strong id="profileName">Operator</strong><small id="profileEmail">demo@rpa.local</small></div><span class="avatar" id="avatar">O</span></div></div></header>
       <div id="overviewView" class="view active-view">
         <div class="page-heading"><div><span class="eyebrow">COMMAND CENTER</span><h1>Good evening, <span id="greetingName">Operator</span>.</h1></div><button id="runFlow" class="primary-button compact"><span>Run automation</span><b>→</b></button></div>
         <div class="kpi-grid">
