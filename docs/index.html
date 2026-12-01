@@ -3,33 +3,80 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Rpa-tool — ServiceNow RPA Control Plane</title>
-  <meta name="description" content="Open-source RPA and ServiceNow proof of concept for incident automation, signed webhooks, CSV processing, and governance." />
-  <style>
-    :root { color-scheme: dark; --ink:#f4f7ff; --muted:#9da9bc; --bg:#070b14; --panel:#111827; --blue:#77a1ff; --green:#58d9a9; --line:#26334a; }
-    * { box-sizing:border-box } body { margin:0; font-family:Inter,Segoe UI,system-ui,sans-serif; background:radial-gradient(circle at 15% 0%,#18284b 0,transparent 28%),var(--bg); color:var(--ink) }
-    main { max-width:1120px; margin:auto; padding:76px 24px } .nav { display:flex; justify-content:space-between; align-items:center; margin-bottom:70px }
-    .brand { font-weight:800; letter-spacing:-.03em } .pill { border:1px solid #344460; border-radius:999px; padding:7px 11px; color:var(--green); font-size:12px }
-    h1 { max-width:820px; font-size:clamp(48px,8vw,88px); line-height:.96; letter-spacing:-.07em; margin:0 0 26px } .lead { max-width:680px; color:#c1cada; font-size:20px; line-height:1.6 }
-    .actions { display:flex; gap:12px; margin:32px 0 70px } a { text-decoration:none } .button { display:inline-flex; padding:13px 18px; border-radius:10px; background:linear-gradient(135deg,#668fe9,#7357bd); color:white; font-weight:700 } .button.secondary { background:transparent; border:1px solid var(--line); color:var(--ink) }
-    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px } .card { background:rgba(17,24,39,.82); border:1px solid var(--line); border-radius:16px; padding:22px; min-height:180px } .card h2 { font-size:16px } .card p { color:var(--muted); line-height:1.55 }
-    .terminal { margin-top:14px; background:#090d17; border:1px solid var(--line); border-radius:16px; padding:18px; font:13px ui-monospace,Consolas,monospace; color:#b9c7dc } .green { color:var(--green) }
-    @media(max-width:800px){.grid{grid-template-columns:1fr}.actions{flex-direction:column}.nav{margin-bottom:44px}}
-  </style>
+  <title>Rpa-tool | Autonomous ServiceNow Operations</title>
+  <meta name="description" content="A high-fidelity RPA and ServiceNow automation demonstration." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css" />
 </head>
-<body><main>
-  <div class="nav"><div class="brand">Rpa-tool / Control Plane</div><span class="pill">24 tests passing</span></div>
-  <h1>Automation with accountability.</h1>
-  <p class="lead">A working RPA + ServiceNow proof of concept combining CSV incident intake, signed external webhooks, Playwright automation, persistent evidence, RAG policy guidance, and governance controls.</p>
-  <div class="actions">
-    <a class="button" href="https://github.com/aSinh07/Rpa-tool">View source</a>
-    <a class="button secondary" href="https://github.com/aSinh07/Rpa-tool#readme">Read documentation</a>
-  </div>
-  <section class="grid">
-    <article class="card"><h2>01 · Incident automation</h2><p>Process CSV alerts and create demo or real ServiceNow Incident records through the Table API.</p></article>
-    <article class="card"><h2>02 · Signed webhooks</h2><p>Verify HMAC signatures, normalize external alerts, create incidents, and block replayed notifications.</p></article>
-    <article class="card"><h2>03 · Governance evidence</h2><p>PII masking, audit trails, idempotency, circuit breakers, kill switch, and persistent incident ledgers.</p></article>
+<body>
+  <div class="orb orb-a"></div><div class="orb orb-b"></div>
+  <section id="loginView" class="login-view">
+    <div class="login-shell">
+      <aside class="login-story">
+        <div class="brand"><span class="brand-mark">R</span><span>Rpa-tool</span></div>
+        <div class="story-copy">
+          <span class="eyebrow">AUTONOMOUS OPERATIONS / 2026</span>
+          <h1>Where incidents become <em>resolved.</em></h1>
+          <p>Experience API-first automation, intelligent evidence, and governed execution in one control plane.</p>
+        </div>
+        <div class="story-metrics"><div><strong>24</strong><span>Automated checks</span></div><div><strong>0.82s</strong><span>API response</span></div><div><strong>3</strong><span>Execution modes</span></div></div>
+      </aside>
+      <div class="login-panel">
+        <button id="themeToggle" class="icon-button" type="button" aria-label="Toggle theme">◐</button>
+        <div class="auth-card">
+          <div class="auth-tabs"><button id="signinTab" class="active" type="button">Sign in</button><button id="signupTab" type="button">Create account</button></div>
+          <h2 id="authTitle">Welcome back</h2>
+          <p id="authSubtitle">Sign in to the Rpa-tool control plane.</p>
+          <form id="authForm">
+            <label id="nameField" hidden>Full name<input id="fullName" autocomplete="name" placeholder="Aman Dev"></label>
+            <label>Email address<input id="email" type="email" autocomplete="username" required placeholder="operator@example.com"></label>
+            <label>Password<div class="password-wrap"><input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••"><button id="passwordToggle" type="button">Show</button></div></label>
+            <div id="authError" class="auth-error" hidden></div>
+            <button class="primary-button" type="submit"><span id="submitLabel">Enter control plane</span><b>→</b></button>
+          </form>
+          <div class="demo-login"><span>Fast demo access</span><button id="demoLogin" type="button">Use demo account</button></div>
+          <small>Demo accounts are stored locally in this browser. This is not production authentication.</small>
+        </div>
+      </div>
+    </div>
   </section>
-  <div class="terminal"><span class="green">$</span> python start_all.py<br/>Dashboard: http://127.0.0.1:8010<br/>Legacy ERP: http://127.0.0.1:8011</div>
-</main></body>
+
+  <section id="appView" class="app-view" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">R</span><span>Rpa-tool</span></div>
+      <nav>
+        <button class="nav-item active" data-view="overview"><span>⌂</span>Overview</button>
+        <button class="nav-item" data-view="automation"><span>⌁</span>Automation</button>
+        <button class="nav-item" data-view="incidents"><span>◇</span>Incidents</button>
+        <button class="nav-item" data-view="intelligence"><span>✦</span>Intelligence</button>
+      </nav>
+      <div class="sidebar-bottom"><button id="themeToggleApp" class="nav-item" type="button"><span>◐</span>Theme</button><button id="logoutButton" class="nav-item" type="button"><span>↗</span>Sign out</button></div>
+    </aside>
+    <main class="workspace">
+      <header class="topbar"><div><span class="live-dot"></span><strong>Operations live</strong><small id="clock">--:--</small></div><div class="profile"><div><strong id="profileName">Operator</strong><small id="profileEmail">demo@rpa.local</small></div><span class="avatar" id="avatar">O</span></div></header>
+      <div id="overviewView" class="view active-view">
+        <div class="page-heading"><div><span class="eyebrow">COMMAND CENTER</span><h1>Good evening, <span id="greetingName">Operator</span>.</h1></div><button id="runFlow" class="primary-button compact"><span>Run automation</span><b>→</b></button></div>
+        <div class="kpi-grid">
+          <article class="kpi"><span>Fulfilled requests</span><strong id="fulfilled">3</strong><small class="positive">↗ 18% this week</small><div class="spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+          <article class="kpi"><span>Median runtime</span><strong id="runtime">0.82s</strong><small>API-first execution</small><div class="meter"><i style="width:82%"></i></div></article>
+          <article class="kpi"><span>Governance status</span><strong class="green-text">Secure</strong><small>All controls nominal</small><div class="rings"><i></i><i></i><i></i></div></article>
+          <article class="kpi"><span>Incident queue</span><strong id="queueCount">3</strong><small class="positive">0 replay attempts</small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i></div></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel activity-panel"><div class="panel-head"><div><span class="eyebrow">LIVE ACTIVITY</span><h2>Execution stream</h2></div><button class="more-button">•••</button></div><div id="activityStream" class="activity-stream"></div></article>
+          <article class="panel flow-panel"><div class="panel-head"><div><span class="eyebrow">FLOW HEALTH</span><h2>Automation mix</h2></div><span class="status-chip">Optimized</span></div><div class="donut-wrap"><div class="donut"><div><strong>78%</strong><span>API first</span></div></div><div class="legend"><span><i class="c1"></i>API automation <b>78%</b></span><span><i class="c2"></i>UI RPA <b>16%</b></span><span><i class="c3"></i>Human review <b>6%</b></span></div></div></article>
+        </div>
+      </div>
+
+      <div id="automationView" class="view"><div class="page-heading"><div><span class="eyebrow">EXECUTION DESIGN</span><h1>Automation studio.</h1></div></div><div class="studio-grid"><article class="panel"><div class="panel-head"><div><span class="eyebrow">NEW RUN</span><h2>Incident workflow</h2></div></div><div class="workflow"><button class="workflow-node"><span>01</span><div><strong>Alert received</strong><small>CSV / signed webhook</small></div></button><i class="connector">↓</i><button class="workflow-node"><span>02</span><div><strong>Governance check</strong><small>Auth · quota · idempotency</small></div></button><i class="connector">↓</i><button class="workflow-node"><span>03</span><div><strong>ServiceNow create</strong><small>Table API / demo simulator</small></div></button></div></article><article class="panel"><div class="panel-head"><div><span class="eyebrow">SIGNATURE</span><h2>Webhook security</h2></div><span class="status-chip">Verified</span></div><code class="code-block">X-Spark-Signature: sha1=••••••••<br/>X-Notification-ID: alert-2026-001<br/>Replay window: 300 seconds</code></article></div></div>
+
+      <div id="incidentsView" class="view"><div class="page-heading"><div><span class="eyebrow">INCIDENT LEDGER</span><h1>Persistent operations.</h1></div><button id="clearIncidents" class="secondary-button">Clear demo data</button></div><article class="panel"><div class="incident-table"><div class="table-head"><span>Incident</span><span>Summary</span><span>Status</span><span>Source</span></div><div id="incidentRows"></div></div></article></div>
+
+      <div id="intelligenceView" class="view"><div class="page-heading"><div><span class="eyebrow">EVIDENCE INTELLIGENCE</span><h1>Policy copilot.</h1></div></div><div class="rag-layout"><article class="panel chat-panel"><div id="chatMessages" class="chat-messages"><div class="assistant-message"><span class="assistant-mark">R</span><div><small>Grounded policy assistant</small><p>Ask about idempotency, audit logging, least privilege, or incident governance.</p></div></div></div><form id="ragForm" class="chat-form"><input id="ragInput" placeholder="Ask a governance question…" autocomplete="off"><button type="submit">→</button></form></article><article class="panel source-panel"><div class="panel-head"><div><span class="eyebrow">SOURCE VAULT</span><h2>Evidence library</h2></div></div><div class="source-list"><button><span>A.5.15</span><div><strong>Access control</strong><small>Approved least privilege</small></div></button><button><span>A.8.32</span><div><strong>Change management</strong><small>Idempotent retries</small></div></button><button><span>A.8.15</span><div><strong>Logging</strong><small>Tamper-evident audit</small></div></button><button><span>A.8.16</span><div><strong>Monitoring</strong><small>Circuit breakers</small></div></button></div></article></div></div>
+    </main>
+  </section>
+  <script src="app.js"></script>
+</body>
 </html>
