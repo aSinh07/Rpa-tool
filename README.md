@@ -87,6 +87,18 @@ The created incident numbers are written to `rpa_output/created_incidents.csv`.
 
 ---
 
+## Public deployment
+
+[Deploy the FastAPI backend to Render](https://dashboard.render.com/select-repo?type=web)
+
+1. Select `aSinh07/Rpa-tool`.
+2. Set runtime to Python.
+3. Use build command `pip install -r requirements.txt && python -m playwright install chromium`.
+4. Use start command `uvicorn backend.orchestrator:app --host 0.0.0.0 --port $PORT`.
+5. Set `DEMO_MODE=true` for the public demo. Set PDI credentials only in Render Environment, never in GitHub.
+
+GitHub Pages hosts the public interface. Render hosts the real API, Playwright runtime, incident store, signed webhooks, RAG endpoint, and PDI integration.
+
 ## Additional endpoints:
 
 - `GET /api/incidents/persisted` — persistent incident ledger
