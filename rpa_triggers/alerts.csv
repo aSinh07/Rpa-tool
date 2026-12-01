@@ -1,0 +1,4 @@
+short_description,urgency,impact,caller
+SAP payroll file failed,2,2,Finance Operations
+Legacy VPN authentication timeout,2,3,Employee Services
+Monthly ERP report generation is slow,3,3,IT Operations

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+logs/
+evidence/
+rpa_output/
+.pytest_cache/
+state/

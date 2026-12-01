@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "sys_id": {
+      "type": "string"
+    },
+    "number": {
+      "type": "string"
+    },
+    "requester_name": {
+      "type": "string"
+    },
+    "requested_for_email": {
+      "type": "string"
+    },
+    "application_name": {
+      "type": "string"
+    },
+    "access_role": {
+      "type": "string"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "table": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "sys_id",
+    "number",
+    "requested_for_email",
+    "application_name"
+  ]
+}

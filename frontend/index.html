@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServiceNow ↔ RPA Integration — Live PoC Command Center</title>
+  <style>
+    :root {
+      --bg:#080d18; --card:rgba(15,23,42,.88); --card-light:#172033; --border:rgba(148,163,184,.14); --text:#edf3ff; --muted:#91a0b8; --blue:#7aa7ff; --green:#5de0b1; --red:#ff7b86; --amber:#ffc66d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle at 12% 0%,rgba(64,108,220,.18),transparent 28%), radial-gradient(circle at 88% 12%,rgba(128,76,220,.12),transparent 24%), #080d18; color: var(--text); }
+    header { background:rgba(8,13,24,.82); backdrop-filter:blur(18px); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .pill { font-size: 11px; padding: 3px 10px; border-radius: 999px; font-weight: 700; letter-spacing: .4px; }
+    .pill-blue { background: rgba(59,130,246,.2); color: #93c5fd; border: 1px solid rgba(59,130,246,.4); }
+    .pill-green { background: rgba(34,197,94,.2); color: #86efac; border: 1px solid rgba(34,197,94,.4); }
+    .pill-red { background: rgba(239,68,68,.2); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+    .pill-amber { background: rgba(245,158,11,.2); color: #fcd34d; border: 1px solid rgba(245,158,11,.4); }
+    .wrap { max-width:1480px; margin: 22px auto; padding: 0 20px 40px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { position:relative; overflow:hidden; background:linear-gradient(145deg,rgba(25,36,60,.92),rgba(12,19,33,.92)); border:1px solid var(--border); box-shadow:0 14px 40px rgba(0,0,0,.16); padding: 16px; }
+    .kpi::after { content:""; position:absolute; width:90px; height:90px; border-radius:50%; right:-55px; bottom:-55px; background:rgba(122,167,255,.12); }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .kpi-val { font-size:32px; letter-spacing:-.04em; margin-top: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background:linear-gradient(145deg,rgba(20,29,48,.94),rgba(11,17,30,.94)); border:1px solid var(--border); box-shadow:0 18px 55px rgba(0,0,0,.18); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+    h2 { margin: 0 0 12px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; letter-spacing:-.02em; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-top: 10px; }
+    input, select { width: 100%; margin-top: 4px; padding: 9px 11px; border-radius: 7px; border: 1px solid var(--border); background:rgba(7,12,24,.75); color: var(--text); font-size: 13px; transition:.18s; }
+    input:focus,select:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(122,167,255,.10); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn { margin-top: 14px; padding: 10px 15px; border: none; border-radius: 7px; font-weight: 600; font-size: 13px; cursor: pointer; transition: .15s; }
+    .btn-primary { background:linear-gradient(135deg,#6d96f5,#815fcb); box-shadow:0 12px 30px rgba(109,150,245,.18); color: #fff; width: 100%; }
+    .btn-primary:hover { transform:translateY(-1px); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-amber { background: var(--amber); color: #111827; }
+    .btn-ghost { background: var(--card-light); color: var(--text); border: 1px solid var(--border); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .ticket { background:rgba(7,12,24,.62); border-color:rgba(148,163,184,.12); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-top: 10px; }
+    .ticket-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; }
+    .notes { margin-top: 8px; font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+    .evidence-img { width: 100%; border-radius: 6px; border: 1px solid var(--border); margin-top: 10px; cursor: pointer; }
+    .log-box { max-height: 360px; overflow-y: auto; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+    .log-item { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .sev-INFO { color: #86efac; } .sev-WARNING { color: #fcd34d; } .sev-CRITICAL, .sev-ERROR { color: #fca5a5; }
+    .toast { padding: 10px 14px; border-radius: 8px; margin-top: 12px; font-size: 13px; display: none; }
+    .analytics-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .chart { height:92px; display:flex; align-items:end; gap:7px; padding:12px; border-radius:9px; background:rgba(7,12,24,.55); }
+    .bar { flex:1; min-width:8px; border-radius:5px 5px 2px 2px; background:linear-gradient(180deg,#7aa7ff,#6a55bd); transition:.5s; }
+    .rag-answer { margin-top:10px; line-height:1.55; color:#dbe6f7; }
+    .citation { display:inline-block; margin:5px 5px 0 0; border:1px solid rgba(122,167,255,.22); background:rgba(122,167,255,.08); color:#bcd0ff; border-radius:999px; padding:4px 8px; font-size:10px; }
+    @media(max-width:900px){ .analytics-grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>ServiceNow ↔ RPA Integration PoC</span>
+      <span id="mode-badge" class="pill pill-blue">LOADING...</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a id="erp-link" href="http://127.0.0.1:8001" target="_blank" style="color:#93c5fd;font-size:13px;text-decoration:none;">Open Legacy ERP Portal ↗</a>
+      <span id="kill-badge" class="pill pill-green">BOTS ACTIVE</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Fulfilled Tickets</div><div id="kpi-success" class="kpi-val">0</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Bot Time (vs 45m Manual)</div><div id="kpi-time" class="kpi-val">—</div></div>
+      <div class="kpi"><div class="kpi-label">Circuit Breaker Quota</div><div id="kpi-quota" class="kpi-val">0 / 5</div></div>
+      <div class="kpi"><div class="kpi-label">Security Blocks / Skips</div><div id="kpi-blocks" class="kpi-val">0 / 0</div></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- LEFT: ServiceNow Portal & Ticket Stream -->
+      <div>
+        <div class="card">
+          <h2>1. ServiceNow Access Request Portal <span class="pill pill-blue">Use Case #1 (PoC)</span></h2>
+          <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">
+            Raise &amp; approve a ServiceNow request. Watch the RPA Orchestrator fetch vaulted credentials,
+            automate the target system, capture screenshot proof, close the ticket, and emit masked SIEM logs.
+          </p>
+          <div class="row">
+            <div>
+              <label>Employee Name</label>
+              <input id="f-name" value="Priya Sharma" />
+            </div>
+            <div>
+              <label>Corporate Email (Masked in SIEM)</label>
+              <input id="f-email" value="priya.sharma@company.com" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Target Application</label>
+              <select id="f-app">
+                <option value="Legacy Finance ERP">Legacy Finance ERP (No API)</option>
+                <option value="HR Payroll Portal">HR Payroll Portal (No API)</option>
+                <option value="ISMS Compliance Vault">ISMS Compliance Vault (No API)</option>
+                <option value="Microsoft Entra ID Group">Microsoft Entra ID Group (API)</option>
+              </select>
+            </div>
+            <div>
+              <label>Access Role (Least Privilege)</label>
+              <select id="f-role">
+                <option>Read-Only Analyst</option>
+                <option>Standard Operator</option>
+                <option>Auditor</option>
+              </select>
+            </div>
+          </div>
+          <label>Automation Channel (Design Principle: API-First, UI RPA Only When No API)</label>
+          <select id="f-channel">
+            <option value="desktop_rpa">Desktop UI RPA Bot (Playwright Visible Browser + Screenshot Evidence)</option>
+            <option value="api_first">API-First Cloud Flow (Fast REST Provisioning &lt;1s)</option>
+          </select>
+
+          <button id="submit-btn" class="btn btn-primary" onclick="submitTicket()">
+            ▶ Raise &amp; Approve ServiceNow Ticket (Trigger Live Bot)
+          </button>
+          <div id="status-toast" class="toast"></div>
+        </div>
+
+        <div class="card">
+          <h2>2. CSV / RPA Incident Intake <span class="pill pill-green">RPA API</span></h2>
+          <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Read rpa_triggers/alerts.csv, create ServiceNow incidents, and write incident numbers back to a CSV audit file.</p>
+          <button id="incident-btn" class="btn btn-primary" onclick="processIncidents()">⚡ Process Alert CSV → Create Incidents</button>
+          <div id="incident-result" class="toast"></div>
+          <a id="incident-download" href="/rpa_output/created_incidents.csv" download style="display:none;color:#93c5fd;font-size:12px">Download created_incidents.csv</a>
+        </div>
+
+        <div class="card">
+          <h2>3. Persistent Incident Ledger <span class="pill pill-blue">Survives Restarts</span></h2>
+          <div id="persisted-ledger" style="font-size:12px;color:var(--muted)">Loading incident ledger...</div>
+          <button class="btn btn-ghost" onclick="refreshLedger()">Refresh ledger</button>
+        </div>
+
+        <div class="card">
+          <h2>4. External Alert Webhook <span class="pill pill-amber">Signed Ingest</span></h2>
+          <label>Alert device</label>
+          <input id="alert-device" value="Dubai-Edge-01" />
+          <label>Alert summary</label>
+          <input id="alert-summary" value="Network link offline" />
+          <button id="webhook-btn" class="btn btn-primary" onclick="sendSignedAlert()">📡 Send Signed Alert → Create Incident</button>
+          <div id="webhook-result" class="toast"></div>
+        </div>
+
+        <div class="card">
+          <h2>5. ServiceNow Ticket Queue &amp; Audit Evidence</h2>
+          <div id="tickets-list" style="color:var(--muted);font-size:13px;">No tickets yet. Submit a request above to start the live demo.</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: ISO 27001 Governance Controls & Live SIEM -->
+      <div>
+        <div class="card">
+          <h2>6. ISO 27001:2022 Live Security &amp; Governance Demo</h2>
+          <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">
+            Demonstrate every security safeguard from the blueprint live to Information Security &amp; leadership:
+          </p>
+          <div class="btn-row">
+            <button id="kill-btn" class="btn btn-danger" onclick="toggleKillSwitch()">🛑 Activate Kill Switch</button>
+            <button class="btn btn-amber" onclick="testUnauthorized()">🔒 Test Unauthorized Trigger (401)</button>
+            <button class="btn btn-ghost" onclick="testIdempotency()">♻️ Test Duplicate Retry (Idempotency)</button>
+            <button class="btn btn-ghost" onclick="resetBreaker()">🔄 Reset Circuit Breaker</button>
+          </div>
+          <div id="sec-toast" class="toast"></div>
+        </div>
+
+        <div class="card">
+          <h2>7. Live Operations Analytics <span class="pill pill-blue">OpenDashboards-ready</span></h2>
+          <div class="analytics-grid">
+            <div class="chart" id="success-chart"></div>
+            <div class="chart" id="latency-chart"></div>
+            <div class="chart" id="risk-chart"></div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin:10px 0 0">Live JSON export: <code>/api/analytics/export</code> · compatible with OpenDashboards/PostgreSQL/MCP data adapters</p>
+        </div>
+
+        <div class="card">
+          <h2>8. Grounded Policy Intelligence <span class="pill pill-green">Evidence RAG</span></h2>
+          <input id="rag-question" placeholder="Ask: Why are retries idempotent?" />
+          <button class="btn btn-ghost" onclick="askPolicy()">Ask approved policy sources</button>
+          <div id="rag-answer" class="rag-answer">Answers are restricted to local indexed policy evidence and will cite sources.</div>
+        </div>
+
+        <div class="card">
+          <h2>9. Live SIEM / Purview Audit Stream <span class="pill pill-green">Hash-Chained + PII Masked</span></h2>
+          <div id="siem-box" class="log-box"></div>
+        </div>
+
+        <div class="card">
+          <h2>10. Microsoft Teams Notifications Feed</h2>
+          <div id="teams-box" class="log-box" style="max-height:170px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+let currentState = null;
+
+function showToast(id, text, ok=true) {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.style.background = ok ? 'rgba(34,197,94,.16)' : 'rgba(239,68,68,.18)';
+  el.style.border = ok ? '1px solid rgba(34,197,94,.45)' : '1px solid rgba(239,68,68,.5)';
+  el.style.color = ok ? '#bbf7d0' : '#fecaca';
+  el.innerText = text;
+}
+
+async function refreshState() {
+  const res = await fetch('/api/state');
+  currentState = await res.json();
+  document.getElementById('mode-badge').innerText = currentState.demo_mode ? 'LIVE SANDBOX MODE' : 'REAL SERVICENOW PDI';
+  document.getElementById('erp-link').href = currentState.legacy_app_url;
+
+  const g = currentState.governance;
+  const m = currentState.metrics;
+  document.getElementById('kpi-success').innerText = m.successful_runs;
+  document.getElementById('kpi-time').innerText = m.avg_fulfillment_seconds ? `${m.avg_fulfillment_seconds}s` : '—';
+  document.getElementById('kpi-quota').innerText = `${g.actions_last_hour} / ${g.max_actions_per_hour}`;
+  document.getElementById('kpi-blocks').innerText = `${m.blocked_runs} / ${m.idempotent_skips}`;
+
+  const kb = document.getElementById('kill-badge');
+  const kbtn = document.getElementById('kill-btn');
+  if (g.kill_switch_active) {
+    kb.className = 'pill pill-red'; kb.innerText = 'KILL SWITCH ACTIVE';
+    kbtn.innerText = '✅ Resume Bots (Deactivate Kill Switch)';
+  } else if (g.circuit_breaker_tripped) {
+    kb.className = 'pill pill-amber'; kb.innerText = 'CIRCUIT BREAKER TRIPPED';
+    kbtn.innerText = '🛑 Activate Kill Switch';
+  } else {
+    kb.className = 'pill pill-green'; kb.innerText = 'BOTS ACTIVE';
+    kbtn.innerText = '🛑 Activate Kill Switch';
+  }
+
+  // Tickets
+  const tList = document.getElementById('tickets-list');
+  if (!currentState.tickets.length) {
+    tList.innerHTML = 'No tickets yet. Submit a request above to start the live demo.';
+  } else {
+    tList.innerHTML = currentState.tickets.map(t => {
+      const badgeCls = t.state === 'Resolved' ? 'pill-green' : (t.state === 'Failed' ? 'pill-red' : 'pill-amber');
+      const notes = (t.work_notes || []).map(n => `<div>• ${n}</div>`).join('');
+      const img = t.evidence_url ? `<a href="${t.evidence_url}" target="_blank"><img class="evidence-img" src="${t.evidence_url}" alt="RPA Audit Screenshot" /></a>` : '';
+      return `<div class="ticket">
+        <div class="ticket-head">
+          <span>${t.number} — ${t.application_name} (${t.access_role || ''})</span>
+          <span class="pill ${badgeCls}">${t.state}${t.execution_seconds ? ' · ' + t.execution_seconds + 's' : ''}</span>
+        </div>
+        <div class="notes">${notes}</div>
+        ${img}
+      </div>`;
+    }).join('');
+  }
+
+  // SIEM
+  const sBox = document.getElementById('siem-box');
+  sBox.innerHTML = currentState.siem_logs.map(l => `
+    <div class="log-item">
+      <span class="sev-${l.severity}">[${l.severity}]</span>
+      <strong>${l.event_type}</strong>
+      <span style="color:#94a3b8;">(${l.iso_control})</span>
+      <span style="float:right;color:#64748b;">#${l.integrity_hash}</span>
+      <div style="margin-top:3px;color:#e2e8f0;">${l.message}</div>
+      <div style="color:#94a3b8;font-size:11px;">${JSON.stringify(l.details)}</div>
+    </div>
+  `).join('') || '<div class="log-item" style="color:var(--muted);">Waiting for events...</div>';
+
+  // Teams
+  const tmBox = document.getElementById('teams-box');
+  tmBox.innerHTML = currentState.teams_feed.map(tm => `
+    <div class="log-item">
+      <strong class="sev-${tm.severity}">${tm.title}</strong>
+      <div style="color:#cbd5e1;margin-top:2px;">${tm.message}</div>
+    </div>
+  `).join('') || '<div class="log-item" style="color:var(--muted);">No Teams notifications yet.</div>';
+
+  // Ledger
+  const pLedger = document.getElementById('persisted-ledger');
+  pLedger.innerHTML = currentState.incident_ledger.length ? currentState.incident_ledger.map(l => `
+    <div style="padding:4px 0; border-bottom:1px solid var(--border);">
+      <strong>${l.incident_number}</strong> — ${l.short_description}
+      <div style="color:#94a3b8;font-size:11px;">${l.timestamp} · ${l.severity}</div>
+    </div>
+  `).join('') : 'No incidents found.';
+}
+
+async function refreshLedger() {
+  const target = document.getElementById('persisted-ledger');
+  try {
+    const response = await fetch('/api/incidents/persisted');
+    const data = await response.json();
+    target.innerHTML = data.count ? data.incidents.slice(-6).reverse().map(item => `<div style="padding:5px 0;border-bottom:1px solid rgba(148,163,184,.10)"><strong>${item.incident_number || 'PENDING'}</strong> — ${item.short_description || item.notification_id || 'Incident'} <span style="float:right">${item.status || 'Created'}</span></div>`).join('') : 'No persisted incidents yet.';
+  } catch (error) { target.textContent = error.message; }
+}
+
+async function submitTicket() {
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerText = '⏳ Running RPA Bot (watch the browser window)...';
+  try {
+    const app = document.getElementById('f-app').value;
+    let channel = document.getElementById('f-channel').value;
+    if (app === 'Microsoft Entra ID Group') channel = 'api_first';
+    const res = await fetch('/api/demo/create-and-approve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        requester_name: document.getElementById('f-name').value,
+        requested_for_email: document.getElementById('f-email').value,
+        application_name: app,
+        access_role: document.getElementById('f-role').value,
+        channel: channel,
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast('status-toast', `Blocked / Failed (${res.status}): ${data.detail}`, false);
+    } else {
+      showToast('status-toast', `Success! ${data.ticket.number} resolved in ${data.rpa_result.elapsed_seconds}s.`, true);
+    }
+  } catch (e) {
+    showToast('status-toast', 'Error: ' + e.message, false);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '▶ Raise & Approve ServiceNow Ticket (Trigger Live Bot)';
+    refreshState();
+  }
+}
+
+async function toggleKillSwitch() {
+  const active = !(currentState && currentState.governance.kill_switch_active);
+  await fetch('/api/governance/kill-switch', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ active })
+  });
+  showToast('sec-toast', active ? 'Emergency Kill Switch ACTIVATED. All bot runs blocked.' : 'Kill Switch deactivated.', !active);
+  refreshState();
+}
+
+async function resetBreaker() {
+  await fetch('/api/governance/reset-circuit-breaker', { method: 'POST' });
+  showToast('sec-toast', 'Circuit breaker quota reset to 0.', true);
+  refreshState();
+}
+
+async function testUnauthorized() {
+  const res = await fetch('/api/rpa/trigger', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer invalid-hacker-token' },
+    body: JSON.stringify({
+      sys_id: 'unauth-test', number: 'INC-UNAUTH',
+      requested_for_email: 'attacker@evil.com', application_name: 'Legacy Finance ERP'
+    })
+  });
+  const data = await res.json();
+  showToast('sec-toast', `Security Verified (HTTP ${res.status}): ${data.detail}`, true);
+  refreshState();
+}
+
+async function testIdempotency() {
+  if (!currentState || !currentState.tickets.length) {
+    showToast('sec-toast', 'Create at least 1 ticket first, then click this to simulate a duplicate ServiceNow retry.', false);
+    return;
+  }
+  const latest = currentState.tickets[0];
+  const res = await fetch('/api/rpa/trigger', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer sn-rpa-poc-secure-token-2026' },
+    body: JSON.stringify({
+      sys_id: latest.sys_id, number: latest.number,
+      requester_name: latest.requester_name, requested_for_email: latest.requested_for_email,
+      application_name: latest.application_name, access_role: latest.access_role, channel: latest.channel
+    })
+  });
+  const data = await res.json();
+  showToast('sec-toast', `Idempotency Verified: ${data.status} for ${latest.number} (no duplicate account created).`, true);
+  refreshState();
+}
+
+async function sendSignedAlert() {
+  const target = document.getElementById('webhook-result');
+  const button = document.getElementById('webhook-btn');
+  button.disabled = true;
+  const notificationId = `demo-alert-${Date.now()}`;
+  try {
+    const response = await fetch('/api/webhooks/simulate-alert', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({notificationId, device:document.getElementById('alert-device').value, summary:document.getElementById('alert-summary').value, urgency:'2', impact:'3'})});
+    const data = await response.json();
+    target.style.display = 'block';
+    target.style.background = data.status === 'CREATED' ? 'rgba(34,197,94,.16)' : 'rgba(245,158,11,.16)';
+    target.style.border = data.status === 'CREATED' ? '1px solid rgba(34,197,94,.45)' : '1px solid rgba(245,158,11,.45)';
+    target.innerHTML = data.status === 'CREATED' ? `<strong>Signed alert accepted</strong><br>${data.incident.incident_number} — ${data.normalized_alert.short_description}` : JSON.stringify(data);
+  } catch (error) {
+    target.style.display = 'block';
+    target.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    refreshState();
+  }
+}
+
+async function processIncidents() {
+  const button = document.getElementById('incident-btn');
+  const result = document.getElementById('incident-result');
+  const download = document.getElementById('incident-download');
+  button.disabled = true;
+  button.textContent = 'Processing CSV incident rows...';
+  try {
+    const response = await fetch('/api/rpa/incidents/process', {method:'POST'});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || 'Incident processing failed');
+    result.style.display = 'block';
+    result.style.background = 'rgba(34,197,94,.16)';
+    result.style.border = '1px solid rgba(34,197,94,.45)';
+    result.innerHTML = `<strong>${data.count} incidents created</strong><br>` + data.results.map(row => `${row.incident_number} — ${row.short_description}`).join('<br>');
+    download.style.display = 'inline-block';
+  } catch (error) {
+    result.style.display = 'block';
+    result.style.background = 'rgba(239,68,68,.18)';
+    result.style.border = '1px solid rgba(239,68,68,.5)';
+    result.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = '⚡ Process Alert CSV → Create Incidents';
+    refreshState();
+  }
+}
+
+async function askPolicy() {
+  const question = document.getElementById('rag-question').value;
+  const target = document.getElementById('rag-answer');
+  target.textContent = 'Retrieving grounded evidence...';
+  try {
+    const res = await fetch('/api/policy/ask', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})});
+    const data = await res.json();
+    if (!res.ok) { target.textContent = data.detail || 'Request blocked'; return; }
+    target.innerHTML = `<strong>${data.answer}</strong>` + (data.citations || []).map(c => `<span class="citation">${c.source} · ${c.title}</span>`).join('');
+  } catch (error) { target.textContent = 'Evidence service unavailable: ' + error.message; }
+}
+
+function renderCharts() {
+  if (!currentState) return;
+  const m = currentState.metrics;
+  const g = currentState.governance;
+  const barsets = [
+    ['success-chart', [m.successful_runs, m.total_runs, m.idempotent_skips, m.blocked_runs]],
+    ['latency-chart', [m.avg_fulfillment_seconds || 1, 45, 12, 8]],
+    ['risk-chart', [g.actions_last_hour, g.max_actions_per_hour, g.idempotent_tickets_cached, g.kill_switch_active ? 5 : 1]]
+  ];
+  barsets.forEach(([id, values]) => {
+    const max = Math.max(...values, 1);
+    document.getElementById(id).innerHTML = values.map(v => `<span class="bar" style="height:${Math.max(8, v / max * 72)}px" title="${v}"></span>`).join('');
+  });
+}
+
+const originalRefreshState = refreshState;
+refreshState = async function() { await originalRefreshState(); renderCharts(); };
+refreshLedger();
+refreshState();
+setInterval(refreshState, 4000);
+setInterval(refreshLedger, 10000);
+</script>
+</body>
+</html>
