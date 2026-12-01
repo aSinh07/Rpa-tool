@@ -627,3 +627,25 @@ def reset_demo_incidents():
     globals()["store"] = new_store
     siem.log("INCIDENT_LEDGER_RESET", "WARNING", "A.8.32", "Demo incident ledger reset")
     return {"status": "RESET", "count": 0}
+
+
+class ExternalAlert(BaseModel):
+    notificationId: str = Field(..., min_length=3, max_length=100)
+    summary: str = Field(..., min_length=3, max_length=300)
+    device: str = Field(..., min_length=2, max_length=100)
+    urgency: str = "2"
+    impact: str = "3"
+
+
+@app.post("/api/webhooks/simulate-alert")
+async def simulate_external_alert(body: ExternalAlert):
+    payload = body.model_dump()
+    raw_body = json.dumps(payload).encode("utf-8")
+    signature = hmac.new(settings.trigger_api_token.encode("utf-8"), raw_body, hashlib.sha1).hexdigest()
+    async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{settings.orchestrator_port}") as client:
+        response = await client.post(
+            "/api/webhooks/external-alert",
+            content=raw_body,
+            headers={"Content-Type": "application/json", "X-Spark-Signature": signature},
+        )
+    return response.json()
