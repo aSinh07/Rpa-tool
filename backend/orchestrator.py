@@ -19,6 +19,7 @@ import hmac
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, EmailStr, field_validator
 
 from backend.config import BASE_DIR, EVIDENCE_DIR, LocalSecretVault, get_settings
@@ -51,6 +52,8 @@ store = POCStore(BASE_DIR / "state" / "poc_state.json")
 app = FastAPI(title="Emirates RPA Control Plane", version="2.0.0", docs_url=None, redoc_url=None)
 app.mount("/evidence", StaticFiles(directory=str(EVIDENCE_DIR)), name="evidence")
 app.mount("/rpa_output", StaticFiles(directory=str(BASE_DIR / "rpa_output")), name="rpa_output")
+
+app.add_middleware(CORSMiddleware, allow_origins=["https://asinh07.github.io", "http://127.0.0.1:8010", "http://localhost:8010"], allow_methods=["GET", "POST"], allow_headers=["*"], allow_credentials=False)
 
 
 @app.middleware("http")

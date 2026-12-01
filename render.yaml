@@ -3,10 +3,12 @@ services:
     name: emirates-rpa-control-plane
     runtime: python
     buildCommand: pip install -r requirements.txt && python -m playwright install chromium
-    startCommand: python start_all.py
+    startCommand: uvicorn backend.orchestrator:app --host 0.0.0.0 --port $PORT
     plan: free
     envVars:
       - key: DEMO_MODE
         value: true
       - key: PLAYWRIGHT_HEADLESS
         value: true
+      - key: TRIGGER_API_TOKEN
+        generateValue: true
