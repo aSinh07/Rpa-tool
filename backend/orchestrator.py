@@ -50,6 +50,10 @@ alerts = AlertIngestor(settings.trigger_api_token)
 store = POCStore(BASE_DIR / "state" / "poc_state.json")
 
 app = FastAPI(title="Emirates RPA Control Plane", version="2.0.0", docs_url=None, redoc_url=None)
+BASE_DIR.joinpath("rpa_output").mkdir(parents=True, exist_ok=True)
+BASE_DIR.joinpath("evidence").mkdir(parents=True, exist_ok=True)
+BASE_DIR.joinpath("logs").mkdir(parents=True, exist_ok=True)
+BASE_DIR.joinpath("state").mkdir(parents=True, exist_ok=True)
 app.mount("/evidence", StaticFiles(directory=str(EVIDENCE_DIR)), name="evidence")
 app.mount("/rpa_output", StaticFiles(directory=str(BASE_DIR / "rpa_output")), name="rpa_output")
 
