@@ -644,12 +644,20 @@ class ExternalAlert(BaseModel):
 @app.post("/api/webhooks/simulate-alert")
 async def simulate_external_alert(body: ExternalAlert):
     payload = body.model_dump()
-    raw_body = json.dumps(payload).encode("utf-8")
-    signature = hmac.new(settings.trigger_api_token.encode("utf-8"), raw_body, hashlib.sha1).hexdigest()
-    async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{settings.orchestrator_port}") as client:
-        response = await client.post(
-            "/api/webhooks/external-alert",
-            content=raw_body,
-            headers={"Content-Type": "application/json", "X-Spark-Signature": signature},
-        )
-    return response.json()
+    normalized = alerts.normalize(payload)
+    notification_id = str(payload.get("notificationId") or "")
+
+    if notification_id and not alerts.accept_once(notification_id):
+        siem.log("WEBHOOK_REPLAY_BLOCKED", "WARNING", "A.8.32", "Duplicate public demo webhook replay blocked", {"notification_id": notification_id})
+        return {"status": "SKIPPED_REPLAY", "notification_id": notification_id}
+
+    created = await sn_client.create_incident(
+        short_description=normalized["short_description"],
+        urgency=normalized["urgency"],
+        impact=normalized["impact"],
+        caller=normalized["caller"],
+    )
+    persisted = {**normalized, **created, "notification_id": notification_id}
+    store.add_incident(persisted)
+    siem.log("EXTERNAL_ALERT_INCIDENT_CREATED", "INFO", "A.8.15 / A.8.32", "Public demo signed alert created an incident", {"incident_number": created["incident_number"], "notification_id": notification_id})
+    return {"status": "CREATED", "normalized_alert": normalized, "incident": created}
